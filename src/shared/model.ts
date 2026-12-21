@@ -38,6 +38,7 @@ export type Cover = {
   shape: 'rect' | 'rounded' | 'arch'; color: string; pattern: string
   title: string; subtitle: string; author: string
   titleStyle: TextStyle; image?: string
+  titlePlacement?: 'top' | 'center' | 'bottom'
 }
 
 export type Book = {

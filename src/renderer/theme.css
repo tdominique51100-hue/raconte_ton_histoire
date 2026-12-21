@@ -88,3 +88,7 @@ h1, h2, h3 { font-family: var(--serif); color: var(--wood-dark); margin: 0; }
 .chapter-list button { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--cream); font: 600 15px var(--sans); cursor: pointer; }
 .chapter-list button[aria-pressed=true] { background: var(--wood); color: #fff; border-color: var(--wood); }
 .questions { padding-left: 20px; line-height: 1.6; }
+.cover-body { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
+.cover-body .inspector { border-left: 0; border-right: 2px solid var(--line); }
+.cover-preview { background: #E7DAC2; display: grid; place-items: center; overflow: auto; padding: 24px; }
+.err { color: var(--accent); font-weight: 600; }

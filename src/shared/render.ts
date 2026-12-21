@@ -1,5 +1,6 @@
 import type { Background, Book, Element, Page } from './model'
 import { pageSize } from './geometry'
+import { coverStyle } from './coverRender'
 
 export type Css = Record<string, string | number>
 
@@ -96,9 +97,12 @@ function pageHtml(p: Page, w: number, h: number, imageBase: string): string {
 export function coverHtml(book: Book, w: number, h: number, imageBase = ''): string {
   const c = book.cover, t = c.titleStyle
   const title = esc(c.title.trim() || 'Sans titre')
-  const font = `font-family:'${t.fontFamily}',serif;color:${t.color};text-align:${t.align}`
-  const img = c.image ? `<img alt="" src="${esc(imageBase + c.image)}" style="max-width:70%;max-height:40%;margin-bottom:24px">` : ''
-  return `<section data-role="cover" class="page" style="${esc(`width:${w}px;height:${h}px;background:${c.color}`)}"><div class="cover-in" style="${esc(font)}">${img}<h1 style="font-size:${t.fontSize}px;font-weight:${t.bold ? 700 : 400}">${title}</h1><h2>${esc(c.subtitle)}</h2><p>${esc(c.author)}</p></div></section>`
+  const justify = { top: 'flex-start', center: 'center', bottom: 'flex-end' }[c.titlePlacement ?? 'center']
+  const font = `display:flex;flex-direction:column;align-items:center;height:100%;padding:48px;box-sizing:border-box;font-family:'${t.fontFamily}',serif;color:${t.color};text-align:${t.align};justify-content:${justify}`
+  const hs = 'color:inherit;font-family:inherit;margin:8px 0'
+  const img = c.image ? `<img alt="" src="${esc(imageBase + c.image)}" style="max-width:70%;max-height:40%;margin-bottom:24px;border-radius:8px">` : ''
+  const shape = esc(cssText(coverStyle(c, book.format)))
+  return `<section data-role="cover" class="page" style="${esc(`width:${w}px;height:${h}px;background:#fff`)}"><div style="${shape}"><div class="cover-in" style="${esc(font)}">${img}<h1 style="${hs};font-size:${t.fontSize}px;font-weight:${t.bold ? 700 : 400}">${title}</h1><h2 style="${hs};font-size:${Math.round(t.fontSize * 0.5)}px;font-weight:400">${esc(c.subtitle)}</h2><p style="${hs};font-size:${Math.round(t.fontSize * 0.4)}px">${esc(c.author)}</p></div></div></section>`
 }
 
 export function renderBookToHtml(book: Book, imageBase: string): string {
