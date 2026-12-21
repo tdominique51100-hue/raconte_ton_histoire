@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, net, protocol } from 'electron'
 import { join, normalize, sep } from 'path'
 import { pathToFileURL } from 'url'
 import { deleteBook, importImage, listBooks, loadBook, saveBook } from './storage'
+import { importRemoteImage, searchImages } from './images'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'rth', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 
@@ -33,6 +34,8 @@ app.whenReady().then(() => {
   ipcMain.handle('books:load', (_e, id: string) => loadBook(booksRoot(), id))
   ipcMain.handle('books:save', (_e, b) => saveBook(booksRoot(), b))
   ipcMain.handle('books:delete', (_e, id: string) => deleteBook(booksRoot(), id))
+  ipcMain.handle('images:search', (_e, q: string) => searchImages(String(q)))
+  ipcMain.handle('images:import-web', (_e, bookId: string, url: string) => importRemoteImage(booksRoot(), bookId, String(url)))
   ipcMain.handle('images:pick', async (e, bookId: string) => {
     const win = BrowserWindow.fromWebContents(e.sender)!
     const r = await dialog.showOpenDialog(win, {

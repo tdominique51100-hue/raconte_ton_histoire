@@ -6,6 +6,8 @@ const api: Api = {
   loadBook: id => ipcRenderer.invoke('books:load', id),
   saveBook: book => ipcRenderer.invoke('books:save', book),
   deleteBook: id => ipcRenderer.invoke('books:delete', id),
-  pickImages: bookId => ipcRenderer.invoke('images:pick', bookId)
+  pickImages: bookId => ipcRenderer.invoke('images:pick', bookId),
+  searchImages: q => ipcRenderer.invoke('images:search', q),
+  importWebImage: (bookId, url) => ipcRenderer.invoke('images:import-web', bookId, url)
 }
 contextBridge.exposeInMainWorld('api', api)

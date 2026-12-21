@@ -6,6 +6,7 @@ import type { Element, ShapeElement } from '../../shared/model'
 import { useBook } from '../store/useBook'
 import { useUi } from '../store/useUi'
 import { Button } from '../components/Button'
+import { ImageSearch } from './ImageSearch'
 
 const uid = (): string => crypto.randomUUID()
 const nextZ = (els: Element[]): number => Math.max(0, ...els.map(e => e.z)) + 1
@@ -16,6 +17,7 @@ export function Toolbar({ onBack, onCover, onExport }: { onBack: () => void; onC
   const { pageIndex, selectedId, zoom, setZoom, select, copy, clipboard } = useUi()
   const [shapeMenu, setShapeMenu] = useState(false)
   const [error, setError] = useState('')
+  const [searching, setSearching] = useState(false)
   const page = book.pages[pageIndex]
   const size = pageSize(book.format)
   const sel = page.elements.find(e => e.id === selectedId) ?? null
@@ -42,6 +44,7 @@ export function Toolbar({ onBack, onCover, onExport }: { onBack: () => void; onC
       <span className="sep" />
       <Button small onClick={addText}>＋ Texte</Button>
       <Button small onClick={addPhotos}>＋ Photo</Button>
+      <Button small onClick={() => setSearching(true)}>＋ Image web</Button>
       <span style={{ position: 'relative' }}>
         <Button small onClick={() => setShapeMenu(v => !v)}>＋ Forme</Button>
         {shapeMenu && <div className="menu" role="menu">
@@ -65,6 +68,10 @@ export function Toolbar({ onBack, onCover, onExport }: { onBack: () => void; onC
       <span className="sep" />
       <Button small onClick={onCover}>Couverture</Button>
       <Button small variant="primary" onClick={onExport}>Exporter le livre</Button>
+      {searching && <ImageSearch bookId={book.id} onClose={() => setSearching(false)} onPick={(src, credit) => {
+        add({ id: uid(), type: 'image', src, credit, x: 60, y: 120, w: 280, h: 210, rotation: 0, z: nextZ(page.elements), frame: 'rect', border: { width: 0, color: '#FFFFFF' }, filter: { grayscale: 0, sepia: 0, brightness: 1 } })
+        setSearching(false)
+      }} />}
     </header>
   )
 }
