@@ -5,6 +5,7 @@ import { deleteBook, importImage, listBooks, loadBook, saveBook } from './storag
 import { importRemoteImage, searchImages } from './images'
 import { createSpeller } from './spell'
 import { checkGrammar } from './grammar'
+import { exportPdf, exportPng } from './exporter'
 import type { Speller } from './spell'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'rth', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
@@ -24,6 +25,10 @@ function createWindow(): BrowserWindow {
   return win
 }
 
+if (process.env.RTH_TEST_HOOKS) (globalThis as any).__rth = { exportPdf, exportPng }
+
+const fileName = (t: string): string => t.replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || 'Mon livre'
+
 let speller: Promise<Speller> | null = null
 const getSpeller = (): Promise<Speller> => (speller ??= createSpeller([]))
 
@@ -41,6 +46,23 @@ app.whenReady().then(() => {
   ipcMain.handle('books:save', (_e, b) => saveBook(booksRoot(), b))
   ipcMain.handle('books:delete', (_e, id: string) => deleteBook(booksRoot(), id))
   ipcMain.handle('spell:check', async (_e, text: string, words: string[]) => { const sp = await getSpeller(); words.forEach(w => sp.add(w)); return sp.check(String(text)) })
+  ipcMain.handle('export:pdf', async (e, id: string) => {
+    const book = await loadBook(booksRoot(), id)
+    const win = BrowserWindow.fromWebContents(e.sender)!
+    const r = await dialog.showSaveDialog(win, { title: 'Enregistrer le livre en PDF', defaultPath: `${fileName(book.title)}.pdf`, filters: [{ name: 'Livre PDF', extensions: ['pdf'] }] })
+    if (r.canceled || !r.filePath) return null
+    const { warnings } = await exportPdf(book, booksRoot(), r.filePath)
+    return { path: r.filePath, warnings }
+  })
+  ipcMain.handle('export:png', async (e, id: string) => {
+    const book = await loadBook(booksRoot(), id)
+    const win = BrowserWindow.fromWebContents(e.sender)!
+    const r = await dialog.showOpenDialog(win, { title: 'Choisir le dossier où enregistrer les images', properties: ['openDirectory', 'createDirectory'] })
+    if (r.canceled || !r.filePaths[0]) return null
+    const out = join(r.filePaths[0], `${fileName(book.title)} (images)`)
+    const { files, warnings } = await exportPng(book, booksRoot(), out)
+    return { path: out, files, warnings }
+  })
   ipcMain.handle('grammar:check', (_e, text: string) => checkGrammar(String(text)))
   ipcMain.handle('spell:suggest', async (_e, w: string) => (await getSpeller()).suggest(String(w)))
   ipcMain.handle('images:search', (_e, q: string) => searchImages(String(q)))

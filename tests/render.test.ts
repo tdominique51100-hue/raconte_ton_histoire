@@ -56,4 +56,26 @@ describe('renderBookToHtml', () => {
     const b = newBook('')
     expect(renderBookToHtml(b, '')).toContain('Sans titre')
   })
+  it('une image déjà absolue (data:, https:, rth:) n\'est pas préfixée', () => {
+    let b = newBook('x')
+    const img = { id: 'i', type: 'image', src: 'data:image/png;base64,AAAA', frame: 'rect', border: { width: 0, color: '#000' }, filter: { grayscale: 0, sepia: 0, brightness: 1 }, x: 0, y: 0, w: 10, h: 10, rotation: 0, z: 0 } as Element
+    b = addElement(b, b.pages[0].id, img)
+    const html = renderBookToHtml(b, 'rth://book/x/')
+    expect(html).toContain('src="data:image/png;base64,AAAA"')
+    expect(html).not.toContain('rth://book/x/data:')
+  })
+  it('une image relative est préfixée par la base', () => {
+    let b = newBook('x')
+    const img = { id: 'i', type: 'image', src: 'images/a.png', frame: 'rect', border: { width: 0, color: '#000' }, filter: { grayscale: 0, sepia: 0, brightness: 1 }, x: 0, y: 0, w: 10, h: 10, rotation: 0, z: 0 } as Element
+    b = addElement(b, b.pages[0].id, img)
+    expect(renderBookToHtml(b, 'rth://book/x/')).toContain('src="rth://book/x/images/a.png"')
+  })
+  it('« only » ne rend qu\'une section (0 = couverture, 1 = page 1)', () => {
+    let b = newBook('x'); b = { ...b, pages: [...b.pages, { ...b.pages[0], id: 'p2' }] }
+    expect(renderBookToHtml(b, '', 0)).toContain('data-role="cover"')
+    expect(renderBookToHtml(b, '', 0)).not.toContain('data-role="page"')
+    const only2 = renderBookToHtml(b, '', 2)
+    expect((only2.match(/data-role="page"/g) ?? []).length).toBe(1)
+    expect(only2).not.toContain('data-role="cover"')
+  })
 })

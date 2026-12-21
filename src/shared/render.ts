@@ -82,10 +82,12 @@ const px = new Set(['left', 'top', 'width', 'height', 'fontSize', 'padding'])
 export const cssText = (c: Css): string =>
   Object.entries(c).map(([k, v]) => `${kebab(k)}:${typeof v === 'number' && px.has(k) ? v + 'px' : v}`).join(';')
 
+const resolveSrc = (base: string, src: string): string => (/^(https?:|data:|rth:|file:)/.test(src) ? src : base + src)
+
 function elementHtml(el: Element, imageBase: string): string {
   const style = esc(cssText(elementStyle(el)))
   if (el.type === 'text') return `<div style="${style}">${esc(el.text)}</div>`
-  if (el.type === 'image') return `<img alt="" style="${style}" src="${esc(imageBase + el.src)}">`
+  if (el.type === 'image') return `<img alt="" style="${style}" src="${esc(resolveSrc(imageBase, el.src))}">`
   return `<div style="${style}"></div>`
 }
 
@@ -100,19 +102,21 @@ export function coverHtml(book: Book, w: number, h: number, imageBase = ''): str
   const justify = { top: 'flex-start', center: 'center', bottom: 'flex-end' }[c.titlePlacement ?? 'center']
   const font = `display:flex;flex-direction:column;align-items:center;height:100%;padding:48px;box-sizing:border-box;font-family:'${t.fontFamily}',serif;color:${t.color};text-align:${t.align};justify-content:${justify}`
   const hs = 'color:inherit;font-family:inherit;margin:8px 0'
-  const img = c.image ? `<img alt="" src="${esc(imageBase + c.image)}" style="max-width:70%;max-height:40%;margin-bottom:24px;border-radius:8px">` : ''
+  const img = c.image ? `<img alt="" src="${esc(resolveSrc(imageBase, c.image))}" style="max-width:70%;max-height:40%;margin-bottom:24px;border-radius:8px">` : ''
   const shape = esc(cssText(coverStyle(c, book.format)))
   return `<section data-role="cover" class="page" style="${esc(`width:${w}px;height:${h}px;background:#fff`)}"><div style="${shape}"><div class="cover-in" style="${esc(font)}">${img}<h1 style="${hs};font-size:${t.fontSize}px;font-weight:${t.bold ? 700 : 400}">${title}</h1><h2 style="${hs};font-size:${Math.round(t.fontSize * 0.5)}px;font-weight:400">${esc(c.subtitle)}</h2><p style="${hs};font-size:${Math.round(t.fontSize * 0.4)}px">${esc(c.author)}</p></div></div></section>`
 }
 
-export function renderBookToHtml(book: Book, imageBase: string): string {
+/** `only` : 0 = couverture seule, n ≥ 1 = n-ième page seule ; absent = tout le livre. */
+export function renderBookToHtml(book: Book, imageBase: string, only?: number): string {
   const { w, h } = pageSize(book.format)
-  const pages = book.pages.map(p => pageHtml(p, w, h, imageBase)).join('\n')
+  const pages = book.pages.map((p, i) => (only === undefined || only === i + 1 ? pageHtml(p, w, h, imageBase) : '')).join('\n')
+  const cover = only === undefined || only === 0 ? coverHtml(book, w, h, imageBase) : ''
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
 @page{size:${w}px ${h}px;margin:0}
 html,body{margin:0;padding:0}
 .page{position:relative;overflow:hidden;page-break-after:always;break-after:page}
 .cover-in{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;box-sizing:border-box}
 .cover-in h1,.cover-in h2,.cover-in p{margin:8px 0}
-</style></head><body>${coverHtml(book, w, h, imageBase)}\n${pages}</body></html>`
+</style></head><body>${cover}\n${pages}</body></html>`
 }

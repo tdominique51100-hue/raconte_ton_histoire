@@ -110,3 +110,4 @@ h1, h2, h3 { font-family: var(--serif); color: var(--wood-dark); margin: 0; }
 .tabs button[aria-pressed=true] { background: var(--wood); color: #fff; border-color: var(--wood); }
 .misspelled { text-decoration: underline wavy #D93025; text-decoration-skip-ink: none; }
 .spell-menu { z-index: 100; }
+.warn { color: var(--accent); font-size: 14px; margin: 0; padding-left: 20px; }

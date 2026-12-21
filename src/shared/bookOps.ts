@@ -1,4 +1,5 @@
-import type { Book, Element, Page } from './model'
+import type { Book, Element, Format, Page } from './model'
+import { pageSize } from './geometry'
 import { defaultTextStyle } from './model'
 
 const uid = (): string => globalThis.crypto.randomUUID()
@@ -49,4 +50,25 @@ export function bringToFront(b: Book, pageId: string, elId: string): Book {
   const page = b.pages.find(p => p.id === pageId)
   const max = Math.max(0, ...(page?.elements.map(e => e.z) ?? []))
   return updateElement(b, pageId, elId, { z: max + 1 })
+}
+
+/** Change le format du livre en remettant tout le contenu à l'échelle (proportions conservées, contenu centré). */
+export function changeFormat(b: Book, format: Format): Book {
+  if (b.format === format) return b
+  const from = pageSize(b.format), to = pageSize(format)
+  const k = Math.min(to.w / from.w, to.h / from.h)
+  const dx = (to.w - from.w * k) / 2, dy = (to.h - from.h * k) / 2
+  const r = (n: number): number => Math.round(n * 100) / 100
+  const scale = (e: Element): Element => {
+    const base = { ...e, x: r(dx + e.x * k), y: r(dy + e.y * k), w: r(e.w * k), h: r(e.h * k) }
+    if (base.type === 'text') {
+      const st = base.style
+      return { ...base, style: { ...st, fontSize: r(st.fontSize * k), letterSpacing: r(st.letterSpacing * k),
+        shadow: st.shadow && { ...st.shadow, x: r(st.shadow.x * k), y: r(st.shadow.y * k), blur: r(st.shadow.blur * k) },
+        stroke: st.stroke && { ...st.stroke, width: r(st.stroke.width * k) } } }
+    }
+    if (base.type === 'image') return { ...base, border: { ...base.border, width: r(base.border.width * k) } }
+    return { ...base, strokeWidth: r(base.strokeWidth * k) }
+  }
+  return { ...b, format, pages: b.pages.map(p => ({ ...p, margin: r(p.margin * k), elements: p.elements.map(scale) })) }
 }
