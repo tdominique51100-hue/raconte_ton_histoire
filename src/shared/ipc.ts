@@ -13,6 +13,7 @@ export interface Api {
   pickImages(bookId: string): Promise<string[]>
   spellCheck(text: string, userWords: string[]): Promise<SpellError[]>
   spellSuggest(word: string): Promise<string[]>
+  grammarCheck(text: string): Promise<GrammarIssue[]>
   searchImages(query: string): Promise<WebImage[]>
   importWebImage(bookId: string, fullUrl: string): Promise<string>
 }

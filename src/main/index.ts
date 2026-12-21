@@ -4,6 +4,7 @@ import { pathToFileURL } from 'url'
 import { deleteBook, importImage, listBooks, loadBook, saveBook } from './storage'
 import { importRemoteImage, searchImages } from './images'
 import { createSpeller } from './spell'
+import { checkGrammar } from './grammar'
 import type { Speller } from './spell'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'rth', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
@@ -40,6 +41,7 @@ app.whenReady().then(() => {
   ipcMain.handle('books:save', (_e, b) => saveBook(booksRoot(), b))
   ipcMain.handle('books:delete', (_e, id: string) => deleteBook(booksRoot(), id))
   ipcMain.handle('spell:check', async (_e, text: string, words: string[]) => { const sp = await getSpeller(); words.forEach(w => sp.add(w)); return sp.check(String(text)) })
+  ipcMain.handle('grammar:check', (_e, text: string) => checkGrammar(String(text)))
   ipcMain.handle('spell:suggest', async (_e, w: string) => (await getSpeller()).suggest(String(w)))
   ipcMain.handle('images:search', (_e, q: string) => searchImages(String(q)))
   ipcMain.handle('images:import-web', (_e, bookId: string, url: string) => importRemoteImage(booksRoot(), bookId, String(url)))

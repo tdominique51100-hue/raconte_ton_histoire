@@ -8,6 +8,7 @@ const api: Api = {
   deleteBook: id => ipcRenderer.invoke('books:delete', id),
   pickImages: bookId => ipcRenderer.invoke('images:pick', bookId),
   spellCheck: (text, words) => ipcRenderer.invoke('spell:check', text, words),
+  grammarCheck: text => ipcRenderer.invoke('grammar:check', text),
   spellSuggest: w => ipcRenderer.invoke('spell:suggest', w),
   searchImages: q => ipcRenderer.invoke('images:search', q),
   importWebImage: (bookId, url) => ipcRenderer.invoke('images:import-web', bookId, url)
