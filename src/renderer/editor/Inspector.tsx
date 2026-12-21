@@ -6,8 +6,10 @@ import { TextPanel } from './panels/TextPanel'
 import { ImagePanel } from './panels/ImagePanel'
 import { ShapePanel } from './panels/ShapePanel'
 import { PagePanel } from './panels/PagePanel'
+import { LayoutPicker } from './LayoutPicker'
+import { ChapterGuide } from './ChapterGuide'
 
-export function Inspector({ pageExtra }: { pageExtra?: React.ReactNode }) {
+export function Inspector() {
   const book = useBook(s => s.book)!
   const apply = useBook(s => s.apply)
   const { pageIndex, selectedId } = useUi()
@@ -19,7 +21,7 @@ export function Inspector({ pageExtra }: { pageExtra?: React.ReactNode }) {
   return (
     <>
       <h2 className="insp-title">{!el ? 'Cette page' : el.type === 'text' ? 'Texte' : el.type === 'image' ? 'Photo' : 'Forme'}</h2>
-      {!el && <PagePanel page={page} onChange={patchPage} extra={pageExtra} />}
+      {!el && <PagePanel page={page} onChange={patchPage} extra={<><LayoutPicker /><ChapterGuide /></>} />}
       {el?.type === 'text' && <TextPanel el={el} onChange={patchEl} />}
       {el?.type === 'image' && <ImagePanel el={el} onChange={patchEl} />}
       {el?.type === 'shape' && <ShapePanel el={el} onChange={patchEl} />}
