@@ -14,6 +14,7 @@ Hypothèse (à corriger) : cadeau de famille à imprimer ou offrir en PDF ; util
 - Export PDF haute qualité (impression) + export en images.
 - Correcteur orthographe (hors ligne, Hunspell fr) et grammaire (LanguageTool en ligne, désactivable, choix validé : voie 1).
 - Aide à l'écriture : chapitres suggérés avec questions.
+- Tutoriel PDF illustré du fonctionnement complet, livré avec le logiciel (menu Aide), régénéré par script avec captures d'écran.
 - Design chaleureux (crème/bois, serif), gros boutons, interface en français.
 
 ## Non-objectifs

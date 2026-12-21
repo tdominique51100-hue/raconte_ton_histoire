@@ -19,6 +19,7 @@
 - Images web : Wikimedia Commons et Openverse (sans clé) ; crédit auteur + licence stockés avec l'image.
 - Export : PDF (printToPDF, A5 par défaut, option A4/carré) + PNG par page.
 - Style : fond crème `#FBF5E9`, bois `#8B5E3C`, accent `#C9503C`, titres en serif ; boutons ≥ 44 px.
+- Un tutoriel PDF complet est livré avec le logiciel (menu Aide).
 - Non testé sous Windows réel (dev sous Linux) : le dire dans le README.
 
 ## Review Focus
@@ -225,3 +226,20 @@
 - [ ] **Step 2: Lancer** — FAIL tant que le parcours n'est pas complet. **Step 3: Corriger/compléter** le parcours ; configurer `electron-builder.yml` (cible `nsis`, `win`, `x64`, ressources polices incluses, dictionnaire fr inclus).
 - [ ] **Step 4:** `npm test && npm run test:smoke` — PASS ; `npm run dist -- --win` — attendu : génération de l'installateur (si Wine absent, consigner dans le README la commande à lancer sous Windows).
 - [ ] **Step 5: README** : installation, fonctionnalités, limite « non testé sous Windows réel ». **Commit** `feat: installateur windows et documentation`.
+
+### Task 14: Tutoriel PDF du fonctionnement complet
+
+**Files:**
+- Create: `docs/tutoriel/tutoriel.html`, `docs/tutoriel/tutoriel.css`, `scripts/build-tutorial.ts`, `resources/tutoriel.pdf` (généré), `src/main/help.ts`
+- Modify: `src/main/index.ts` (menu « Aide »), `electron-builder.yml` (inclure `resources/tutoriel.pdf`), `package.json` (script `tutorial`)
+- Test: `tests/tutorial.test.ts`
+
+**Interfaces:**
+- Produces: `npm run tutorial` : lance l'app, capture une copie d'écran de chaque étape (Playwright, `deviceScaleFactor:2`) dans `docs/tutoriel/img/`, puis génère `resources/tutoriel.pdf` via printToPDF ; `openTutorial():Promise<void>` (`src/main/help.ts`) ouvre le PDF avec `shell.openPath` ; menu « Aide > Ouvrir le tutoriel (PDF) » et bouton « Aide » dans la bibliothèque.
+- Contenu (en français, ton simple, captures annotées) : 1 Installer et démarrer ; 2 Créer un livre et choisir un modèle ; 3 Écrire avec les chapitres guidés ; 4 Ajouter textes, photos, formes ; 5 Tous les réglages (texte, image, page) ; 6 Mises en page ; 7 Chercher des images sur le web et les crédits ; 8 Concevoir la couverture ; 9 Correcteur d'orthographe et de grammaire (dont le consentement) ; 10 Annuler/rétablir et sauvegarde automatique ; 11 Exporter en PDF/PNG et imprimer ; 12 Questions fréquentes.
+
+- [ ] **Step 1: Test** : le PDF généré commence par `%PDF`, compte ≥ 12 pages ; `tutoriel.html` contient chacune des 12 sections (titres listés ci-dessus) ; chaque `<img>` référencé existe sur disque ; `openTutorial` appelle `shell.openPath` avec le chemin du PDF (simulé) et lève « Tutoriel introuvable. » si absent.
+- [ ] **Step 2: Lancer** `npx vitest run tests/tutorial.test.ts` — attendu : FAIL.
+- [ ] **Step 3: Implémenter** le script de captures, le gabarit HTML/CSS (page de garde, sommaire, numérotation) et le menu Aide.
+- [ ] **Step 4: Lancer** `npm run tutorial && npx vitest run tests/tutorial.test.ts` — attendu : PASS.
+- [ ] **Step 5: Commit** `feat: tutoriel pdf intégré`.
