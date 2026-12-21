@@ -1,0 +1,46 @@
+import { useEffect } from 'react'
+import { addElement, removeElement } from '../../shared/bookOps'
+import { useBook } from '../store/useBook'
+import { useUi } from '../store/useUi'
+import { Canvas } from '../editor/Canvas'
+import { Thumbnails } from '../editor/Thumbnails'
+import { Toolbar } from '../editor/Toolbar'
+
+export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCover: () => void; onExport: () => void }) {
+  const book = useBook(s => s.book)
+  const saving = useBook(s => s.dirty)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable) return
+      const st = useBook.getState(), ui = useUi.getState()
+      const page = st.book?.pages[ui.pageIndex]
+      const sel = page?.elements.find(x => x.id === ui.selectedId)
+      const mod = e.ctrlKey || e.metaKey
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); st.undo() }
+      else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); st.redo() }
+      else if (mod && e.key.toLowerCase() === 'c' && sel) ui.copy(sel)
+      else if (mod && e.key.toLowerCase() === 'v' && ui.clipboard && page) {
+        const el = { ...structuredClone(ui.clipboard), id: crypto.randomUUID(), x: 40, y: 40 }
+        st.apply(b => addElement(b, page.id, el)); ui.select(el.id)
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel && page) { st.apply(b => removeElement(b, page.id, sel.id)); ui.select(null) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  if (!book) return null
+  const back = async () => { await useBook.getState().flush(); onBack() }
+  return (
+    <div className="editor">
+      <Toolbar onBack={back} onCover={onCover} onExport={onExport} />
+      <div className="editor-body">
+        <Thumbnails />
+        <Canvas />
+        <aside className="inspector" aria-label="Réglages" />
+      </div>
+      <footer className="status">{saving ? 'Enregistrement…' : '✓ Tout est enregistré'}</footer>
+    </div>
+  )
+}

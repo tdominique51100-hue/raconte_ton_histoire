@@ -6,12 +6,16 @@ const AUTOSAVE_MS = 1000
 
 export function createBookStore(save: (b: Book) => Promise<void>) {
   let timer: ReturnType<typeof setTimeout> | undefined
+  let snapshot: Book | null = null
   return create<{
     book: Book | null; past: Book[]; future: Book[]; dirty: boolean
     open: (b: Book) => void
     apply: (fn: (b: Book) => Book) => void
     undo: () => void
     redo: () => void
+    begin: () => void
+    applyLive: (fn: (b: Book) => Book) => void
+    commit: () => void
     flush: () => Promise<void>
   }>((set, get) => {
     const schedule = () => {
@@ -38,6 +42,16 @@ export function createBookStore(save: (b: Book) => Promise<void>) {
         if (!future.length || !book) return
         set({ book: future[0], future: future.slice(1), past: [...past, book], dirty: true })
         schedule()
+      },
+      begin: () => { snapshot = get().book },
+      applyLive: fn => { const cur = get().book; if (cur) set({ book: fn(cur) }) },
+      commit: () => {
+        const cur = get().book
+        if (snapshot && cur && cur !== snapshot) {
+          set({ past: [...get().past, snapshot].slice(-HISTORY), future: [], dirty: true })
+          schedule()
+        }
+        snapshot = null
       },
       flush: async () => {
         clearTimeout(timer)

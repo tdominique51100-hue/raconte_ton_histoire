@@ -5,7 +5,7 @@ import { deleteBook, importImage, listBooks, loadBook, saveBook } from './storag
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'rth', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 
-const booksRoot = (): string => join(app.getPath('documents'), 'Raconte ton histoire')
+const booksRoot = (): string => process.env.RTH_DATA_DIR ?? join(app.getPath('documents'), 'Raconte ton histoire')
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({

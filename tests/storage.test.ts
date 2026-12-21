@@ -73,3 +73,22 @@ describe('store avec annuler/rétablir', () => {
     expect(s.getState().book!.title).toBe('10')
   })
 })
+
+describe('modification en direct (glisser)', () => {
+  it('plusieurs applyLive puis commit = une seule étape annulable', () => {
+    const s = createBookStore(async () => {})
+    s.getState().open(newBook('A'))
+    s.getState().begin()
+    for (const t of ['B', 'C', 'D']) s.getState().applyLive(x => ({ ...x, title: t }))
+    s.getState().commit()
+    expect(s.getState().book!.title).toBe('D')
+    s.getState().undo()
+    expect(s.getState().book!.title).toBe('A')
+  })
+  it('commit sans changement n\'ajoute pas d\'étape', () => {
+    const s = createBookStore(async () => {})
+    s.getState().open(newBook('A'))
+    s.getState().begin(); s.getState().commit()
+    expect(s.getState().past).toHaveLength(0)
+  })
+})
