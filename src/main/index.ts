@@ -8,6 +8,7 @@ import { createSpeller } from './spell'
 import { checkGrammar } from './grammar'
 import { exportPdf, exportPng } from './exporter'
 import { openTutorial } from './help'
+import { checkForUpdate } from './updates'
 import type { Speller } from './spell'
 import type { WebImage } from '../shared/ipc'
 
@@ -73,6 +74,8 @@ app.whenReady().then(() => {
   ipcMain.handle('books:save', (_e, b) => saveBook(booksRoot(), b))
   ipcMain.handle('books:delete', (_e, id: string) => deleteBook(booksRoot(), id))
   ipcMain.handle('spell:check', async (_e, text: string, words: string[]) => { const sp = await getSpeller(); words.forEach(w => sp.add(w)); return sp.check(String(text)) })
+  ipcMain.handle('app:check-update', () => (process.env.RTH_TEST_HOOKS || process.env.RTH_DEMO ? null : checkForUpdate(app.getVersion())))
+  ipcMain.handle('app:open-external', (_e, url: string) => { if (/^https:\/\/github\.com\//.test(String(url))) return shell.openExternal(String(url)) })
   ipcMain.handle('help:tutorial', () => openTutorial(tutorialPath(), p => shell.openPath(p)))
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: 'Aide', submenu: [{ label: 'Ouvrir le tutoriel (PDF)', click: () => { void openTutorial(tutorialPath(), p => shell.openPath(p)).catch(e => dialog.showErrorBox('Aide', (e as Error).message)) } }] }

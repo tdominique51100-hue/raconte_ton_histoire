@@ -19,6 +19,8 @@ export interface Api {
   importPhotos(bookId: string, paths: string[]): Promise<PhotoImport>
   pathForFile(file: File): string
   openTutorial(): Promise<void>
+  checkUpdate(): Promise<{ version: string; url: string } | null>
+  openExternal(url: string): Promise<void>
   exportPdf(bookId: string): Promise<ExportOutcome>
   exportPng(bookId: string): Promise<ExportOutcome>
   spellCheck(text: string, userWords: string[]): Promise<SpellError[]>

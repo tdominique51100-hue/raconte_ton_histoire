@@ -12,6 +12,13 @@ export function Library({ onOpen }: { onOpen: (b: Book) => void }) {
   const [tpl, setTpl] = useState(templates[0].id)
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
+  const [update, setUpdate] = useState<{ version: string; url: string } | null>(null)
+  useEffect(() => {
+    if (localStorage.getItem('rth-no-update-check')) return
+    let alive = true
+    Promise.resolve(window.api.checkUpdate?.()).then(u => { if (alive && u) setUpdate(u) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
 
   const refresh = () => window.api.listBooks().then(setItems).catch(() => setError('Impossible de lire vos livres.'))
   useEffect(() => { void refresh() }, [])
@@ -38,6 +45,13 @@ export function Library({ onOpen }: { onOpen: (b: Book) => void }) {
           <Button variant="primary" onClick={() => setCreating(true)}>Nouveau livre</Button>
         </div>
       </header>
+      {update && (
+        <p className="update-banner" role="status" style={{ background: '#FFF3D6', border: '1px solid #E8C36A', borderRadius: 10, padding: '12px 16px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span>🎁 Une nouvelle version du logiciel est disponible : <strong>{update.version}</strong>.</span>
+          <Button small variant="primary" onClick={() => { void window.api.openExternal(update.url) }}>Télécharger</Button>
+          <Button small onClick={() => { localStorage.setItem('rth-no-update-check', '1'); setUpdate(null) }}>Ne plus vérifier</Button>
+        </p>
+      )}
       {error && <p role="alert" style={{ color: 'var(--accent)' }}>{error}</p>}
       {items && items.length === 0 && (
         <section className="empty"><h2>Commencez votre premier livre</h2><p>Racontez votre histoire à vos petits-enfants, page après page.</p></section>
