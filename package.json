@@ -11,7 +11,7 @@
     "build": "electron-vite build",
     "test": "vitest run",
     "test:smoke": "playwright test",
-    "dist": "npm run build && electron-builder",
+    "dist": "electron-vite build && electron-builder --win --x64",
     "tutorial": "tsx scripts/build-tutorial.ts"
   },
   "devDependencies": {
@@ -67,5 +67,6 @@
   "dependencies": {
     "dictionary-fr": "^3.0.0",
     "nspell": "^2.1.5"
-  }
+  },
+  "homepage": "https://github.com/tdominique51100-hue/raconte_ton_histoire"
 }
