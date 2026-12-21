@@ -1,7 +1,7 @@
 {
   "name": "raconte-ton-histoire",
   "productName": "Raconte ton histoire",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Carnet de vie : écrivez votre histoire pour vos petits-enfants",
   "author": "Raconte ton histoire",
   "main": "out/main/index.js",
