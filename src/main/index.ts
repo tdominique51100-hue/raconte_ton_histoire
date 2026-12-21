@@ -1,7 +1,13 @@
-import { app, BrowserWindow } from 'electron'
-import { join } from 'path'
+import { app, BrowserWindow, dialog, ipcMain, net, protocol } from 'electron'
+import { join, normalize, sep } from 'path'
+import { pathToFileURL } from 'url'
+import { deleteBook, importImage, listBooks, loadBook, saveBook } from './storage'
 
-function createWindow(): void {
+protocol.registerSchemesAsPrivileged([{ scheme: 'rth', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
+
+const booksRoot = (): string => join(app.getPath('documents'), 'Raconte ton histoire')
+
+function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 960, minHeight: 640,
     title: 'Raconte ton histoire', backgroundColor: '#FBF5E9',
@@ -9,9 +15,33 @@ function createWindow(): void {
   })
   win.setMenuBarVisibility(false)
   win.on('page-title-updated', (e) => e.preventDefault())
-  if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL)
-  else win.loadFile(join(__dirname, '../renderer/index.html'))
+  if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
+  else void win.loadFile(join(__dirname, '../renderer/index.html'))
+  return win
 }
 
-app.whenReady().then(createWindow)
+app.whenReady().then(() => {
+  // rth://book/<id>/<chemin relatif> → fichier du livre (protégé contre ../)
+  protocol.handle('rth', req => {
+    const u = new URL(req.url)
+    const parts = decodeURIComponent(u.pathname).split('/').filter(Boolean)
+    const file = normalize(join(booksRoot(), ...parts))
+    if (!file.startsWith(booksRoot() + sep)) return new Response('Interdit', { status: 403 })
+    return net.fetch(pathToFileURL(file).toString())
+  })
+  ipcMain.handle('books:list', () => listBooks(booksRoot()))
+  ipcMain.handle('books:load', (_e, id: string) => loadBook(booksRoot(), id))
+  ipcMain.handle('books:save', (_e, b) => saveBook(booksRoot(), b))
+  ipcMain.handle('books:delete', (_e, id: string) => deleteBook(booksRoot(), id))
+  ipcMain.handle('images:pick', async (e, bookId: string) => {
+    const win = BrowserWindow.fromWebContents(e.sender)!
+    const r = await dialog.showOpenDialog(win, {
+      title: 'Choisir des photos', properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'] }]
+    })
+    if (r.canceled) return []
+    return Promise.all(r.filePaths.map(f => importImage(booksRoot(), bookId, f)))
+  })
+  createWindow()
+})
 app.on('window-all-closed', () => app.quit())
