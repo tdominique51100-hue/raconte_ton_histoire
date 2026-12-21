@@ -8,6 +8,7 @@ import { elementStyle, backgroundStyle } from '../../shared/render'
 import { useBook } from '../store/useBook'
 import { useUi } from '../store/useUi'
 import { imageUrl } from './PageView'
+import { SpellTextarea } from './SpellTextarea'
 
 const HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
 const pos: Record<Handle, CSSProperties> = {
@@ -61,10 +62,10 @@ export function Canvas() {
           const selected = el.id === selectedId
           const common = { onPointerDown: (e: RPointerEvent) => editingId !== el.id && start(e, el, 'move'), onPointerMove: move, onPointerUp: end }
           if (el.type === 'text' && editingId === el.id) {
-            return <textarea key={el.id} autoFocus defaultValue={el.text} data-editing aria-label="Texte"
-              style={{ ...(elementStyle(el) as CSSProperties), border: '2px dashed var(--accent)', resize: 'none', background: el.style.background ?? 'rgba(255,255,255,.6)', outline: 'none' }}
-              onBlur={e => { apply(b => updateElement(b, page.id, el.id, { text: e.target.value })); edit(null) }}
-              onPointerDown={e => e.stopPropagation()} />
+            return <SpellTextarea key={el.id} value={el.text} userWords={book.userDictionary}
+              style={{ ...(elementStyle(el) as CSSProperties), overflow: 'visible' }}
+              onCommit={text => { apply(b => updateElement(b, page.id, el.id, { text })) }} onDone={() => edit(null)}
+              onAddWord={word => apply(b => (b.userDictionary.includes(word) ? b : { ...b, userDictionary: [...b.userDictionary, word] }))} />
           }
           const st = { ...(elementStyle(el) as CSSProperties), cursor: 'move', outline: selected ? '2px solid var(--accent)' : 'none', outlineOffset: 2, overflow: 'visible' }
           return (

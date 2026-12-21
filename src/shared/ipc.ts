@@ -2,12 +2,17 @@ import type { Book } from './model'
 
 export type WebImage = { thumb: string; full: string; author: string; license: string; sourceUrl: string; provider: 'wikimedia' | 'openverse' }
 
+export type SpellError = { start: number; end: number; word: string }
+export type GrammarIssue = { offset: number; length: number; message: string; replacements: string[] }
+
 export interface Api {
   listBooks(): Promise<{ id: string; title: string; updatedAt: number }[]>
   loadBook(id: string): Promise<Book>
   saveBook(book: Book): Promise<void>
   deleteBook(id: string): Promise<void>
   pickImages(bookId: string): Promise<string[]>
+  spellCheck(text: string, userWords: string[]): Promise<SpellError[]>
+  spellSuggest(word: string): Promise<string[]>
   searchImages(query: string): Promise<WebImage[]>
   importWebImage(bookId: string, fullUrl: string): Promise<string>
 }

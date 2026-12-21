@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { addElement, removeElement } from '../../shared/bookOps'
 import { useBook } from '../store/useBook'
 import { useUi } from '../store/useUi'
@@ -6,10 +6,12 @@ import { Canvas } from '../editor/Canvas'
 import { Thumbnails } from '../editor/Thumbnails'
 import { Toolbar } from '../editor/Toolbar'
 import { Inspector } from '../editor/Inspector'
+import { ProofreadPanel } from '../editor/ProofreadPanel'
 
 export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCover: () => void; onExport: () => void }) {
   const book = useBook(s => s.book)
   const saving = useBook(s => s.dirty)
+  const [tab, setTab] = useState<'settings' | 'proof'>('settings')
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -39,7 +41,13 @@ export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCo
       <div className="editor-body">
         <Thumbnails />
         <Canvas />
-        <aside className="inspector" aria-label="Réglages"><Inspector /></aside>
+        <aside className="inspector" aria-label="Panneau latéral">
+          <div className="tabs">
+            <button aria-pressed={tab === 'settings'} onClick={() => setTab('settings')}>Réglages</button>
+            <button aria-pressed={tab === 'proof'} onClick={() => setTab('proof')}>Relecture</button>
+          </div>
+          {tab === 'settings' ? <Inspector /> : <ProofreadPanel />}
+        </aside>
       </div>
       <footer className="status">{saving ? 'Enregistrement…' : '✓ Tout est enregistré'}</footer>
     </div>

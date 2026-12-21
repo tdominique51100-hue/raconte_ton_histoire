@@ -7,6 +7,8 @@ const api: Api = {
   saveBook: book => ipcRenderer.invoke('books:save', book),
   deleteBook: id => ipcRenderer.invoke('books:delete', id),
   pickImages: bookId => ipcRenderer.invoke('images:pick', bookId),
+  spellCheck: (text, words) => ipcRenderer.invoke('spell:check', text, words),
+  spellSuggest: w => ipcRenderer.invoke('spell:suggest', w),
   searchImages: q => ipcRenderer.invoke('images:search', q),
   importWebImage: (bookId, url) => ipcRenderer.invoke('images:import-web', bookId, url)
 }
