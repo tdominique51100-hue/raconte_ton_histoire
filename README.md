@@ -16,7 +16,7 @@ Vous pouvez aussi construire l'installateur vous-même sur un PC Windows : `npm 
 
 - **Livres** : plusieurs livres, trois styles de départ (Chaleureux, Vintage, Moderne), sauvegarde automatique, annuler / rétablir.
 - **Pages libres** : textes, photos et formes que l'on déplace, agrandit et fait pivoter à la souris ; 8 mises en page toutes prêtes.
-- **Beaucoup de réglages** : 30 polices libres (classiques, modernes, écriture à la main, fantaisie), taille, couleur, gras / italique / souligné, interligne, espacement, alignement, ombre, contour, fond coloré ; cadres de photo (rond, ovale, cœur, polaroïd), bordures et filtres ; fonds de page unis, dégradés ou motifs ; marges (repères visibles à l'écran) ; glisser-déposer de photos depuis l'Explorateur.
+- **Beaucoup de réglages** : 30 polices libres (classiques, modernes, écriture à la main, fantaisie), taille, couleur, gras / italique / souligné, interligne, espacement, alignement, ombre, contour, fond coloré ; cadres de photo (rond, ovale, cœur, polaroïd), bordures et filtres ; fonds de page unis, dégradés ou motifs ; marges (repères visibles à l'écran) ; glisser-déposer de photos depuis l'Explorateur ; bandeau « nouvelle version disponible » dans Mes livres (désactivable).
 - **Aide à l'écriture** : 12 chapitres guidés (enfance, famille, école, mariage, recettes, conseils de vie…) avec des questions pour ne jamais rester devant une page blanche.
 - **Illustrations sur le web** : recherche dans Wikimedia Commons et Openverse (images libres de droits), auteur et licence conservés.
 - **Couverture** : forme (rectangle, arrondie, arche), couleur, 8 motifs, titre / sous-titre / auteur avec police, taille, couleur et placement, photo de couverture.
