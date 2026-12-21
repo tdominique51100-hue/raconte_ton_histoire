@@ -14,6 +14,21 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'rth', privileges: { standard: t
 
 const booksRoot = (): string => process.env.RTH_DATA_DIR ?? join(app.getPath('documents'), 'Raconte ton histoire')
 
+/** Avant de fermer : le rendu enregistre la saisie en cours ; on ferme dès qu'il répond (ou après 3 s au plus). */
+function attachCloseGuard(win: BrowserWindow): void {
+  let ready = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const finish = (): void => { ready = true; clearTimeout(timer); if (!win.isDestroyed()) win.close() }
+  win.on('close', e => {
+    if (ready || win.webContents.isDestroyed()) return
+    e.preventDefault()
+    if (timer) return
+    win.webContents.send('app:before-close')
+    timer = setTimeout(finish, 3000)
+  })
+  ipcMain.on('app:close-ready', ev => { if (ev.sender === win.webContents) finish() })
+}
+
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 960, minHeight: 640,
@@ -22,6 +37,7 @@ function createWindow(): BrowserWindow {
   })
   win.setMenuBarVisibility(false)
   win.on('page-title-updated', (e) => e.preventDefault())
+  attachCloseGuard(win)
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else void win.loadFile(join(__dirname, '../renderer/index.html'))
   return win

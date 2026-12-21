@@ -14,6 +14,8 @@ const api: Api = {
   grammarCheck: text => ipcRenderer.invoke('grammar:check', text),
   spellSuggest: w => ipcRenderer.invoke('spell:suggest', w),
   searchImages: q => ipcRenderer.invoke('images:search', q),
-  importWebImage: (bookId, url) => ipcRenderer.invoke('images:import-web', bookId, url)
+  importWebImage: (bookId, url) => ipcRenderer.invoke('images:import-web', bookId, url),
+  onBeforeClose: cb => { ipcRenderer.on('app:before-close', () => cb()) },
+  closeReady: () => ipcRenderer.send('app:close-ready')
 }
 contextBridge.exposeInMainWorld('api', api)

@@ -21,5 +21,7 @@ export interface Api {
   grammarCheck(text: string): Promise<GrammarIssue[]>
   searchImages(query: string): Promise<WebImage[]>
   importWebImage(bookId: string, fullUrl: string): Promise<string>
+  onBeforeClose(cb: () => void): void
+  closeReady(): void
 }
 declare global { interface Window { api: Api } }

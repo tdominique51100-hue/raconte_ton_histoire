@@ -14,7 +14,7 @@ export function CoverEditor({ onBack }: { onBack: () => void }) {
   const apply = useBook(s => s.apply)
   const [error, setError] = useState('')
   const c = book.cover
-  const set = (patch: Partial<Cover>) => apply(b => ({ ...b, cover: { ...b.cover, ...patch } }))
+  const set = (patch: Partial<Cover>) => apply(b => ({ ...b, cover: { ...b.cover, ...patch } }), `cover:${Object.keys(patch).join(',')}`)
   const setTitleStyle = (patch: Partial<Cover['titleStyle']>) => set({ titleStyle: { ...c.titleStyle, ...patch } })
   const { w, h } = pageSize(book.format)
   const scale = Math.min(560 / h, 420 / w)

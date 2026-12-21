@@ -16,8 +16,8 @@ export function Inspector() {
   const page = book.pages[pageIndex]
   const el = page?.elements.find(e => e.id === selectedId)
   if (!page) return null
-  const patchEl = (patch: Partial<Element>) => apply(b => updateElement(b, page.id, el!.id, patch))
-  const patchPage = (patch: Partial<Page>) => apply(b => ({ ...b, pages: b.pages.map(p => (p.id === page.id ? { ...p, ...patch } : p)) }))
+  const patchEl = (patch: Partial<Element>) => apply(b => updateElement(b, page.id, el!.id, patch), `${el!.id}:${Object.keys(patch).join(',')}`)
+  const patchPage = (patch: Partial<Page>) => apply(b => ({ ...b, pages: b.pages.map(p => (p.id === page.id ? { ...p, ...patch } : p)) }), `${page.id}:${Object.keys(patch).join(',')}`)
   return (
     <>
       <h2 className="insp-title">{!el ? 'Cette page' : el.type === 'text' ? 'Texte' : el.type === 'image' ? 'Photo' : 'Forme'}</h2>

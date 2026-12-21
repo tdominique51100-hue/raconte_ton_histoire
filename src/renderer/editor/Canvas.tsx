@@ -25,6 +25,7 @@ export function Canvas() {
   const { begin, applyLive, commit, apply } = useBook.getState()
   const { pageIndex, selectedId, editingId, zoom, select, edit } = useUi()
   const drag = useRef<Drag | null>(null)
+  const typing = useRef(false)
   const page = book.pages[pageIndex]
   if (!page) return null
   const size = pageSize(book.format)
@@ -64,15 +65,20 @@ export function Canvas() {
           if (el.type === 'text' && editingId === el.id) {
             return <SpellTextarea key={el.id} value={el.text} userWords={book.userDictionary}
               style={{ ...(elementStyle(el) as CSSProperties), overflow: 'visible' }}
-              onCommit={text => { apply(b => updateElement(b, page.id, el.id, { text })) }} onDone={() => edit(null)}
+              onChange={text => { if (!typing.current) { begin(); typing.current = true } applyLive(b => updateElement(b, page.id, el.id, { text })) }}
+              onCommit={text => { if (!typing.current) begin(); applyLive(b => updateElement(b, page.id, el.id, { text })); commit(); typing.current = false }} onDone={() => edit(null)}
               onAddWord={word => apply(b => (b.userDictionary.includes(word) ? b : { ...b, userDictionary: [...b.userDictionary, word] }))} />
           }
-          const st = { ...(elementStyle(el) as CSSProperties), cursor: 'move', outline: selected ? '2px solid var(--accent)' : 'none', outlineOffset: 2, overflow: 'visible' }
+          const wrap: CSSProperties = { position: 'absolute', left: el.x, top: el.y, width: el.w, height: el.h, transform: `rotate(${el.rotation}deg)`, zIndex: el.z, boxSizing: 'border-box', cursor: 'move', outline: selected ? '2px solid var(--accent)' : 'none', outlineOffset: 2 }
+          // Le visuel (découpe en cœur, filtres…) est dans un cadre intérieur ; les poignées restent dans l'enveloppe pour ne jamais être rognées.
+          const inner: CSSProperties = { ...(elementStyle(el) as CSSProperties), position: 'relative', left: 0, top: 0, width: '100%', height: '100%', transform: 'none', zIndex: 'auto', overflow: 'visible', pointerEvents: 'none' }
           return (
-            <div key={el.id} data-el={el.id} style={{ ...st, ...(el.type === 'image' ? { padding: undefined } : {}) }} {...common}
+            <div key={el.id} data-el={el.id} style={wrap} {...common}
               onDoubleClick={() => el.type === 'text' && edit(el.id)}>
-              {el.type === 'text' && <span style={{ display: 'block', width: '100%', height: '100%', overflow: 'hidden', pointerEvents: 'none' }}>{el.text}</span>}
-              {el.type === 'image' && <img alt="" draggable={false} src={imageUrl(book.id, el.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', borderRadius: 'inherit', clipPath: 'inherit' }} />}
+              <div style={inner}>
+                {el.type === 'text' && <span style={{ display: 'block', width: '100%', height: '100%', overflow: 'hidden' }}>{el.text}</span>}
+                {el.type === 'image' && <img alt="" draggable={false} src={imageUrl(book.id, el.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit', clipPath: 'inherit' }} />}
+              </div>
               {selected && HANDLES.map(h => (
                 <div key={h} data-handle={h} style={{ position: 'absolute', width: 14, height: 14, background: '#fff', border: '2px solid var(--accent)', borderRadius: 3, ...pos[h] }}
                   onPointerDown={e => start(e, el, 'resize', h)} onPointerMove={move} onPointerUp={end} />

@@ -12,6 +12,11 @@ export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCo
   const book = useBook(s => s.book)
   const saving = useBook(s => s.dirty)
   const [tab, setTab] = useState<'settings' | 'proof'>('settings')
+  const saveError = useBook(s => s.saveError)
+  const pageIndex = useUi(s => s.pageIndex)
+  const pageCount = book?.pages.length ?? 0
+  const outOfRange = !!book && (pageIndex >= pageCount || pageIndex < 0)
+  useEffect(() => { if (outOfRange) useUi.getState().setPage(Math.max(0, Math.min(pageIndex, pageCount - 1))) }, [outOfRange, pageIndex, pageCount])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -33,7 +38,7 @@ export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCo
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  if (!book) return null
+  if (!book || outOfRange) return null
   const back = async () => { await useBook.getState().flush(); onBack() }
   return (
     <div className="editor">
@@ -49,7 +54,7 @@ export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCo
           {tab === 'settings' ? <Inspector /> : <ProofreadPanel />}
         </aside>
       </div>
-      <footer className="status">{saving ? 'Enregistrement…' : '✓ Tout est enregistré'}</footer>
+      <footer className="status" role="status">{saveError ? <span className="err">⚠ {saveError}</span> : saving ? 'Enregistrement…' : '✓ Tout est enregistré'}</footer>
     </div>
   )
 }
