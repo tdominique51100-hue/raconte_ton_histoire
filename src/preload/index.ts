@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { Api } from '../shared/ipc'
 
 const api: Api = {
@@ -7,6 +7,8 @@ const api: Api = {
   saveBook: book => ipcRenderer.invoke('books:save', book),
   deleteBook: id => ipcRenderer.invoke('books:delete', id),
   pickImages: bookId => ipcRenderer.invoke('images:pick', bookId),
+  importPhotos: (bookId, paths) => ipcRenderer.invoke('images:import-paths', bookId, paths),
+  pathForFile: f => webUtils.getPathForFile(f),
   openTutorial: () => ipcRenderer.invoke('help:tutorial'),
   exportPdf: id => ipcRenderer.invoke('export:pdf', id),
   exportPng: id => ipcRenderer.invoke('export:png', id),

@@ -13,6 +13,7 @@ export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCo
   const saving = useBook(s => s.dirty)
   const [tab, setTab] = useState<'settings' | 'proof'>('settings')
   const saveError = useBook(s => s.saveError)
+  const notice = useUi(s => s.notice)
   const pageIndex = useUi(s => s.pageIndex)
   const pageCount = book?.pages.length ?? 0
   const outOfRange = !!book && (pageIndex >= pageCount || pageIndex < 0)
@@ -54,6 +55,7 @@ export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCo
           {tab === 'settings' ? <Inspector /> : <ProofreadPanel />}
         </aside>
       </div>
+      {notice && <div role="alert" className="err" style={{ padding: '6px 16px' }}>{notice} <button className="btn small" onClick={() => useUi.getState().setNotice('')}>OK</button></div>}
       <footer className="status" role="status">{saveError ? <span className="err">⚠ {saveError}</span> : saving ? 'Enregistrement…' : '✓ Tout est enregistré'}</footer>
     </div>
   )

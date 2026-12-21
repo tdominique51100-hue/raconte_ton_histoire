@@ -5,30 +5,10 @@ import { pathToFileURL } from 'url'
 import type { Book } from '../shared/model'
 import { pageSize } from '../shared/geometry'
 import { renderBookToHtml } from '../shared/render'
+import { withPlaceholders } from './placeholders'
 
 export type ExportResult = { warnings: string[] }
 export type PngResult = ExportResult & { files: string[] }
-
-const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150"><rect width="200" height="150" fill="#E8DCC6"/><text x="100" y="80" font-family="sans-serif" font-size="14" fill="#7A6554" text-anchor="middle">Image manquante</text></svg>')
-
-/** Remplace les photos introuvables par un rectangle et liste les avertissements. */
-function withPlaceholders(book: Book, root: string): { book: Book; warnings: string[] } {
-  const warnings: string[] = []
-  const check = (src: string): string => {
-    if (/^(https?:|data:|rth:|file:)/.test(src) || existsSync(join(root, book.id, src))) return src
-    warnings.push(`Image introuvable : ${src}`)
-    return PLACEHOLDER
-  }
-  return {
-    warnings,
-    book: {
-      ...book,
-      cover: book.cover.image ? { ...book.cover, image: check(book.cover.image) } : book.cover,
-      pages: book.pages.map(p => ({ ...p, elements: p.elements.map(e => (e.type === 'image' ? { ...e, src: check(e.src) } : e)) }))
-    }
-  }
-}
 
 /** Feuilles de style de l'interface (contiennent les polices embarquées) pour que l'export utilise les mêmes polices. */
 function styleLinks(): string {

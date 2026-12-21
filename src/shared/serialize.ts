@@ -11,6 +11,6 @@ export function parseBook(json: string): Book {
   try { data = JSON.parse(json) } catch { throw new BookFormatError('Le fichier du livre est illisible.') }
   const b = data as Partial<Book> | null
   if (!b || typeof b !== 'object' || b.version !== 1) throw new BookFormatError('Ce livre a été créé avec une version inconnue du logiciel.')
-  if (!Array.isArray(b.pages) || !b.cover || typeof b.id !== 'string') throw new BookFormatError('Le fichier du livre est incomplet.')
+  if (!Array.isArray(b.pages) || !b.cover || typeof b.id !== 'string' || !b.pages.every(p => p && Array.isArray((p as { elements?: unknown }).elements))) throw new BookFormatError('Le fichier du livre est incomplet.')
   return b as Book
 }

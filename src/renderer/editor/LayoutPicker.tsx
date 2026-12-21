@@ -13,7 +13,7 @@ export function LayoutPicker() {
       <span className="ctl-label">Mises en page prêtes à l'emploi</span>
       <div className="layouts">
         {layouts.map(l => {
-          const preview: Page = { ...page, elements: l.build(book.format).map(e => (e.type === 'image' ? { ...e, src: 'data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27/>' } : e)) }
+          const preview: Page = { ...page, elements: l.build(book.format, page.margin).map(e => (e.type === 'image' ? { ...e, src: 'data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27/>' } : e)) }
           return (
             <button key={l.id} className="layout" aria-label={l.name} title={l.name} onClick={() => apply(b => applyLayout(b, page.id, l.id))}>
               <PageView page={{ ...preview, background: { kind: 'color', color: '#FFFDF8' } }} format={book.format} bookId={book.id} scale={0.12} />

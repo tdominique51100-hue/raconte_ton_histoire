@@ -21,7 +21,7 @@ export function CoverEditor({ onBack }: { onBack: () => void }) {
 
   const pickImage = async () => {
     setError('')
-    try { const [src] = await window.api.pickImages(book.id); if (src) set({ image: src }) } catch (e) { setError((e as Error).message) }
+    try { const r = await window.api.pickImages(book.id); if (r.srcs[0]) set({ image: r.srcs[0] }); if (r.errors.length) setError(r.errors.join(' ')) } catch (e) { setError((e as Error).message) }
   }
 
   return (

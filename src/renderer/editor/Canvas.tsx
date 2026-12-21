@@ -9,6 +9,7 @@ import { useBook } from '../store/useBook'
 import { useUi } from '../store/useUi'
 import { imageUrl } from './PageView'
 import { SpellTextarea } from './SpellTextarea'
+import { choosePhoto, dropPhotos } from '../photos'
 
 const HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
 const pos: Record<Handle, CSSProperties> = {
@@ -58,7 +59,11 @@ export function Canvas() {
 
   return (
     <div className="canvas-wrap" onPointerDown={() => select(null)}>
-      <div data-page style={{ ...(backgroundStyle(page.background) as CSSProperties), width: size.w, height: size.h, position: 'relative', transform: `scale(${zoom})`, transformOrigin: 'top center', boxShadow: '0 10px 40px rgba(94,59,34,.3)', flex: 'none', marginBottom: size.h * (zoom - 1) }}>
+      <div data-page
+        onDragOver={e => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault() }}
+        onDrop={e => { e.preventDefault(); void dropPhotos(page.id, Array.from(e.dataTransfer.files)) }}
+        style={{ ...(backgroundStyle(page.background) as CSSProperties), width: size.w, height: size.h, position: 'relative', transform: `scale(${zoom})`, transformOrigin: 'top center', boxShadow: '0 10px 40px rgba(94,59,34,.3)', flex: 'none', marginBottom: size.h * (zoom - 1) }}>
+        <div data-margin-guide aria-hidden style={{ position: 'absolute', top: page.margin, left: page.margin, right: page.margin, bottom: page.margin, border: '1px dashed rgba(139,94,60,.35)', pointerEvents: 'none', zIndex: 9999 }} />
         {[...page.elements].sort((a, b) => a.z - b.z).map(el => {
           const selected = el.id === selectedId
           const common = { onPointerDown: (e: RPointerEvent) => editingId !== el.id && start(e, el, 'move'), onPointerMove: move, onPointerUp: end }
@@ -74,10 +79,11 @@ export function Canvas() {
           const inner: CSSProperties = { ...(elementStyle(el) as CSSProperties), position: 'relative', left: 0, top: 0, width: '100%', height: '100%', transform: 'none', zIndex: 'auto', overflow: 'visible', pointerEvents: 'none' }
           return (
             <div key={el.id} data-el={el.id} style={wrap} {...common}
-              onDoubleClick={() => el.type === 'text' && edit(el.id)}>
+              onDoubleClick={() => { if (el.type === 'text') edit(el.id); else if (el.type === 'image' && !el.src) void choosePhoto(page.id, el.id) }}>
               <div style={inner}>
                 {el.type === 'text' && <span style={{ display: 'block', width: '100%', height: '100%', overflow: 'hidden' }}>{el.text}</span>}
-                {el.type === 'image' && <img alt="" draggable={false} src={imageUrl(book.id, el.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit', clipPath: 'inherit' }} />}
+                {el.type === 'image' && !el.src && <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', background: '#F1E6D3', border: '2px dashed #B79B7A', borderRadius: 'inherit', color: '#7A6554', fontSize: 16, boxSizing: 'border-box' }}>📷 Ajoutez une photo<br />(double-clic)</div>}
+                {el.type === 'image' && !!el.src && <img alt="" draggable={false} src={imageUrl(book.id, el.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit', clipPath: 'inherit' }} />}
               </div>
               {selected && HANDLES.map(h => (
                 <div key={h} data-handle={h} style={{ position: 'absolute', width: 14, height: 14, background: '#fff', border: '2px solid var(--accent)', borderRadius: 3, ...pos[h] }}

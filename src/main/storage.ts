@@ -1,6 +1,7 @@
 import { promises as fs } from 'fs'
 import { join, extname, basename } from 'path'
 import type { Book } from '../shared/model'
+import type { BookSummary, PhotoImport } from '../shared/ipc'
 import { parseBook, serializeBook, BookFormatError } from '../shared/serialize'
 
 const MAX_IMAGE = 40 * 1024 * 1024
@@ -10,16 +11,24 @@ const safeId = (id: string): string => {
 }
 const dir = (root: string, id: string): string => join(root, safeId(id))
 
-export async function listBooks(root: string): Promise<{ id: string; title: string; updatedAt: number }[]> {
+export async function listBooks(root: string): Promise<BookSummary[]> {
   let names: string[] = []
   try { names = await fs.readdir(root) } catch { return [] }
-  const out: { id: string; title: string; updatedAt: number }[] = []
+  const out: BookSummary[] = []
   for (const id of names) {
+    const base = join(root, id, 'book.json')
+    // quel fichier existe réellement ? (le principal, ou seulement la copie de secours)
+    let file = ''
+    for (const f of [base, base + '.bak']) { try { await fs.stat(f); file = f; break } catch { /* absent */ } }
+    if (!file) continue // dossier étranger : ignoré
     try {
-      const file = join(root, id, 'book.json')
-      const [b, st] = [await loadBook(root, id), await fs.stat(file)]
-      out.push({ id, title: b.title, updatedAt: st.mtimeMs })
-    } catch { /* dossier étranger ou illisible : ignoré */ }
+      const b = await loadBook(root, id)
+      out.push({ id, title: b.title, updatedAt: (await fs.stat(file)).mtimeMs })
+    } catch (e) {
+      let updatedAt = 0
+      try { updatedAt = (await fs.stat(file)).mtimeMs } catch { /* ignoré */ }
+      out.push({ id, title: id, updatedAt, damaged: (e as Error).message || 'Le fichier du livre est illisible.' })
+    }
   }
   return out.sort((a, b) => b.updatedAt - a.updatedAt)
 }
@@ -68,4 +77,19 @@ export async function importImage(root: string, bookId: string, srcPath: string)
   await fs.mkdir(imgDir, { recursive: true })
   await fs.writeFile(join(imgDir, name), buf)
   return `images/${name}`
+}
+
+/** Importe plusieurs photos : celles qui marchent sont gardées, les autres sont expliquées en français. */
+export async function importMany(root: string, bookId: string, paths: string[]): Promise<PhotoImport> {
+  const res = await Promise.allSettled(paths.map(p => importImage(root, bookId, p)))
+  const out: PhotoImport = { srcs: [], errors: [] }
+  res.forEach((r, i) => {
+    const name = basename(paths[i])
+    if (r.status === 'fulfilled') out.srcs.push(r.value)
+    else {
+      const code = (r.reason as NodeJS.ErrnoException)?.code
+      out.errors.push(`${name} : ${code === 'ENOENT' ? 'fichier introuvable.' : (r.reason as Error)?.message ?? 'import impossible.'}`)
+    }
+  })
+  return out
 }

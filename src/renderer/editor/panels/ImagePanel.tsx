@@ -6,9 +6,10 @@ const FRAMES: { v: Frame; text: string }[] = [
   { v: 'rect', text: 'Rectangle' }, { v: 'round', text: 'Rond' }, { v: 'oval', text: 'Ovale' }, { v: 'heart', text: 'Cœur' }, { v: 'polaroid', text: 'Polaroïd' }
 ]
 
-export function ImagePanel({ el, onChange }: { el: ImageElement; onChange: (patch: Partial<ImageElement>) => void }) {
+export function ImagePanel({ el, onChange, onPick }: { el: ImageElement; onChange: (patch: Partial<ImageElement>) => void; onPick?: () => void }) {
   return (
     <>
+      {onPick && <Section title="Photo"><button className="btn primary" onClick={onPick}>{el.src ? 'Changer la photo' : 'Choisir une photo'}</button></Section>}
       <Section title="Cadre">
         <div className="seg wrap">
           {FRAMES.map(f => <button key={f.v} aria-label={f.text} aria-pressed={el.frame === f.v} onClick={() => onChange({ frame: f.v })}>{f.text}</button>)}

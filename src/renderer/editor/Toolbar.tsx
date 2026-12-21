@@ -7,6 +7,7 @@ import { useBook } from '../store/useBook'
 import { useUi } from '../store/useUi'
 import { Button } from '../components/Button'
 import { ImageSearch } from './ImageSearch'
+import { newPhoto } from '../photos'
 
 const uid = (): string => crypto.randomUUID()
 const nextZ = (els: Element[]): number => Math.max(0, ...els.map(e => e.z)) + 1
@@ -18,7 +19,7 @@ export function Toolbar({ onBack, onCover, onExport }: { onBack: () => void; onC
   const [shapeMenu, setShapeMenu] = useState(false)
   const [error, setError] = useState('')
   const [searching, setSearching] = useState(false)
-  const page = book.pages[pageIndex]
+  const page = book.pages[Math.min(pageIndex, book.pages.length - 1)]
   const size = pageSize(book.format)
   const sel = page.elements.find(e => e.id === selectedId) ?? null
 
@@ -27,8 +28,9 @@ export function Toolbar({ onBack, onCover, onExport }: { onBack: () => void; onC
   const addPhotos = async () => {
     setError('')
     try {
-      const paths = await window.api.pickImages(book.id)
-      paths.forEach((src, i) => add({ id: uid(), type: 'image', src, x: 60 + i * 20, y: 120 + i * 20, w: 260, h: 200, rotation: 0, z: nextZ(page.elements) + i, frame: 'rect', border: { width: 0, color: '#FFFFFF' }, filter: { grayscale: 0, sepia: 0, brightness: 1 } }))
+      const r = await window.api.pickImages(book.id)
+      r.srcs.forEach((src, i) => add(newPhoto(src, i, nextZ(page.elements))))
+      if (r.errors.length) setError(r.errors.join(' '))
     } catch (e) { setError((e as Error).message) }
   }
   const addShape = (shape: ShapeElement['shape']) => {

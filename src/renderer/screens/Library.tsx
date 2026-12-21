@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { Book } from '../../shared/model'
+import type { BookSummary } from '../../shared/ipc'
 import { Button } from '../components/Button'
 import { templates } from '../templates'
 
-type Item = { id: string; title: string; updatedAt: number }
+type Item = BookSummary
 
 export function Library({ onOpen }: { onOpen: (b: Book) => void }) {
   const [items, setItems] = useState<Item[] | null>(null)
@@ -44,9 +45,11 @@ export function Library({ onOpen }: { onOpen: (b: Book) => void }) {
       <div className="books">
         {items?.map(it => (
           <article key={it.id} className="card">
-            <div className="cover" style={{ background: '#8B5E3C' }} onClick={() => open(it.id)}>{it.title}</div>
+            {it.damaged
+              ? <div className="cover" style={{ background: '#9A8F85' }}>Livre endommagé<small style={{ display: 'block', fontSize: 13, marginTop: 8 }}>{it.damaged}</small></div>
+              : <div className="cover" style={{ background: '#8B5E3C' }} onClick={() => open(it.id)}>{it.title}</div>}
             <div className="row">
-              <Button small onClick={() => open(it.id)}>Ouvrir</Button>
+              {!it.damaged && <Button small onClick={() => open(it.id)}>Ouvrir</Button>}
               <Button small onClick={() => remove(it)}>Supprimer</Button>
             </div>
           </article>

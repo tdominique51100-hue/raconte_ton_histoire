@@ -1,7 +1,8 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
 import { join, normalize, sep } from 'path'
 import { pathToFileURL } from 'url'
-import { deleteBook, importImage, listBooks, loadBook, saveBook } from './storage'
+import { deleteBook, importMany, listBooks, loadBook, saveBook } from './storage'
+import { lockNavigation } from './navLock'
 import { importRemoteImage, searchImages } from './images'
 import { createSpeller } from './spell'
 import { checkGrammar } from './grammar'
@@ -38,6 +39,7 @@ function createWindow(): BrowserWindow {
   win.setMenuBarVisibility(false)
   win.on('page-title-updated', (e) => e.preventDefault())
   attachCloseGuard(win)
+  lockNavigation(win.webContents)
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else void win.loadFile(join(__dirname, '../renderer/index.html'))
   return win
@@ -102,9 +104,10 @@ app.whenReady().then(() => {
       title: 'Choisir des photos', properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'] }]
     })
-    if (r.canceled) return []
-    return Promise.all(r.filePaths.map(f => importImage(booksRoot(), bookId, f)))
+    if (r.canceled) return { srcs: [], errors: [] }
+    return importMany(booksRoot(), bookId, r.filePaths)
   })
+  ipcMain.handle('images:import-paths', (_e, bookId: string, paths: string[]) => importMany(booksRoot(), bookId, (Array.isArray(paths) ? paths : []).map(String)))
   createWindow()
 })
 app.on('window-all-closed', () => app.quit())

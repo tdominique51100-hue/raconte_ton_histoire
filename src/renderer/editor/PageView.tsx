@@ -16,6 +16,7 @@ export function PageView({ page, format, bookId, scale = 1, children }: {
       <div style={{ ...(backgroundStyle(page.background) as CSSProperties), width: w, height: h, transform: `scale(${scale})`, transformOrigin: '0 0', position: 'absolute' }}>
         {[...page.elements].sort((a, b) => a.z - b.z).map(el =>
           el.type === 'text' ? <div key={el.id} style={elementStyle(el) as CSSProperties}>{el.text}</div>
+          : el.type === 'image' && !el.src ? <div key={el.id} style={{ ...(elementStyle(el) as CSSProperties), background: '#F1E6D3', border: '2px dashed #B79B7A' }} />
           : el.type === 'image' ? <img key={el.id} alt="" src={imageUrl(bookId, el.src)} style={elementStyle(el) as CSSProperties} />
           : <div key={el.id} style={elementStyle(el) as CSSProperties} />)}
         {children}
