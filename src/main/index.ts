@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, net, protocol } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
 import { join, normalize, sep } from 'path'
 import { pathToFileURL } from 'url'
 import { deleteBook, importImage, listBooks, loadBook, saveBook } from './storage'
@@ -6,7 +6,9 @@ import { importRemoteImage, searchImages } from './images'
 import { createSpeller } from './spell'
 import { checkGrammar } from './grammar'
 import { exportPdf, exportPng } from './exporter'
+import { openTutorial } from './help'
 import type { Speller } from './spell'
+import type { WebImage } from '../shared/ipc'
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'rth', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
 
@@ -27,6 +29,13 @@ function createWindow(): BrowserWindow {
 
 if (process.env.RTH_TEST_HOOKS) (globalThis as any).__rth = { exportPdf, exportPng }
 
+const tutorialPath = (): string => (app.isPackaged ? join(process.resourcesPath, 'tutoriel.pdf') : join(app.getAppPath(), 'resources', 'tutoriel.pdf'))
+
+const demoImages = (): WebImage[] => ['#C9503C', '#5E8C61', '#2F4B7C', '#E8A33D', '#7B4B94', '#8B5E3C'].map((c, i) => ({
+  thumb: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><rect width="300" height="220" fill="${c}"/><circle cx="150" cy="100" r="55" fill="#fff" opacity=".35"/></svg>`),
+  full: `https://exemple.org/${i}.png`, author: ['Jean Dupont', 'Marie Curie', 'Paul Martin', 'Claire Roy', 'Luc Petit', 'Anne Blanc'][i], license: 'CC BY 4.0', sourceUrl: 'https://exemple.org', provider: 'wikimedia' as const
+}))
+
 const fileName = (t: string): string => t.replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || 'Mon livre'
 
 let speller: Promise<Speller> | null = null
@@ -46,6 +55,10 @@ app.whenReady().then(() => {
   ipcMain.handle('books:save', (_e, b) => saveBook(booksRoot(), b))
   ipcMain.handle('books:delete', (_e, id: string) => deleteBook(booksRoot(), id))
   ipcMain.handle('spell:check', async (_e, text: string, words: string[]) => { const sp = await getSpeller(); words.forEach(w => sp.add(w)); return sp.check(String(text)) })
+  ipcMain.handle('help:tutorial', () => openTutorial(tutorialPath(), p => shell.openPath(p)))
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { label: 'Aide', submenu: [{ label: 'Ouvrir le tutoriel (PDF)', click: () => { void openTutorial(tutorialPath(), p => shell.openPath(p)).catch(e => dialog.showErrorBox('Aide', (e as Error).message)) } }] }
+  ]))
   ipcMain.handle('export:pdf', async (e, id: string) => {
     const book = await loadBook(booksRoot(), id)
     const win = BrowserWindow.fromWebContents(e.sender)!
@@ -65,7 +78,7 @@ app.whenReady().then(() => {
   })
   ipcMain.handle('grammar:check', (_e, text: string) => checkGrammar(String(text)))
   ipcMain.handle('spell:suggest', async (_e, w: string) => (await getSpeller()).suggest(String(w)))
-  ipcMain.handle('images:search', (_e, q: string) => searchImages(String(q)))
+  ipcMain.handle('images:search', (_e, q: string) => (process.env.RTH_DEMO ? demoImages() : searchImages(String(q))))
   ipcMain.handle('images:import-web', (_e, bookId: string, url: string) => importRemoteImage(booksRoot(), bookId, String(url)))
   ipcMain.handle('images:pick', async (e, bookId: string) => {
     const win = BrowserWindow.fromWebContents(e.sender)!

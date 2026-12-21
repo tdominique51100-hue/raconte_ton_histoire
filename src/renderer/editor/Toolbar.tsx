@@ -66,6 +66,7 @@ export function Toolbar({ onBack, onCover, onExport }: { onBack: () => void; onC
       <span style={{ width: 52, textAlign: 'center', whiteSpace: 'nowrap' }}>{Math.round(zoom * 100)} %</span>
       <Button small onClick={() => setZoom(zoom + 0.1)} aria-label="Agrandir">＋</Button>
       <span className="sep" />
+      <Button small onClick={() => window.api.openTutorial().catch((e: Error) => setError(e.message))}>Aide</Button>
       <Button small onClick={onCover}>Couverture</Button>
       <Button small variant="primary" onClick={onExport}>Exporter le livre</Button>
       {searching && <ImageSearch bookId={book.id} onClose={() => setSearching(false)} onPick={(src, credit) => {

@@ -32,7 +32,10 @@ export function Library({ onOpen }: { onOpen: (b: Book) => void }) {
     <main className="library">
       <header>
         <h1>Mes livres</h1>
-        <Button variant="primary" onClick={() => setCreating(true)}>Nouveau livre</Button>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <Button onClick={() => window.api.openTutorial().catch((e: Error) => setError(e.message))}>Aide : tutoriel PDF</Button>
+          <Button variant="primary" onClick={() => setCreating(true)}>Nouveau livre</Button>
+        </div>
       </header>
       {error && <p role="alert" style={{ color: 'var(--accent)' }}>{error}</p>}
       {items && items.length === 0 && (

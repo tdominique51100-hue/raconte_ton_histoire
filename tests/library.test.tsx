@@ -5,7 +5,7 @@ import { Library } from '../src/renderer/screens/Library'
 import { templates } from '../src/renderer/templates'
 import { parseBook, serializeBook } from '../src/shared/serialize'
 
-const api = { listBooks: vi.fn(), saveBook: vi.fn(), deleteBook: vi.fn(), loadBook: vi.fn(), pickImages: vi.fn() }
+const api = { listBooks: vi.fn(), saveBook: vi.fn(), deleteBook: vi.fn(), loadBook: vi.fn(), pickImages: vi.fn(), openTutorial: vi.fn() }
 beforeEach(() => { Object.values(api).forEach(f => f.mockReset()); window.api = api as any; api.saveBook.mockResolvedValue(undefined) })
 
 describe('bibliothèque', () => {

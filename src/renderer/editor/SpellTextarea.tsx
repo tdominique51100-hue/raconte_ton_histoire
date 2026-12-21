@@ -9,12 +9,21 @@ type Props = {
 
 /** Zone de texte avec fautes soulignées en rouge (calque derrière le texte) et menu de correction au clic droit. */
 export function SpellTextarea({ value, style, userWords, debounceMs = 400, onCommit, onAddWord, onDone }: Props) {
-  const [text, setText] = useState(value)
+  const [text, setTextState] = useState(value)
+  const setText = (t: string): void => { latest.current = t; setTextState(t) }
   const [errors, setErrors] = useState<SpellError[]>([])
   const [ignored, setIgnored] = useState<string[]>([])
   const [menu, setMenu] = useState<{ x: number; y: number; err: SpellError; suggestions: string[] } | null>(null)
   const ref = useRef<HTMLTextAreaElement>(null)
   const backdrop = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  // Le champ peut disparaître sans perdre le focus (clic sur la page) : on enregistre alors à la fermeture.
+  const latest = useRef(value)
+  const committed = useRef(value)
+  const commitRef = useRef(onCommit)
+  commitRef.current = onCommit
+  const commit = (t: string): void => { if (t !== committed.current) { committed.current = t; commitRef.current(t) } }
+  useEffect(() => () => { commit(latest.current) }, [])
 
   useEffect(() => {
     if (!text.trim()) { setErrors([]); return }
@@ -51,7 +60,7 @@ export function SpellTextarea({ value, style, userWords, debounceMs = 400, onCom
   }
   const replace = (err: SpellError, word: string) => {
     const next = text.slice(0, err.start) + word + text.slice(err.end)
-    setText(next); onCommit(next); setMenu(null)
+    setText(next); commit(next); setMenu(null); ref.current?.focus()
   }
 
   const common: CSSProperties = { ...style, position: 'absolute', inset: 0, margin: 0, left: 0, top: 0, width: '100%', height: '100%', transform: 'none', zIndex: 'auto' }
@@ -61,15 +70,16 @@ export function SpellTextarea({ value, style, userWords, debounceMs = 400, onCom
         <div ref={backdrop} aria-hidden className="spell-backdrop" style={{ ...common, color: 'transparent', pointerEvents: 'none', overflow: 'hidden', border: '2px dashed transparent' }}>{parts}</div>
         <textarea ref={ref} aria-label="Texte" autoFocus value={text} spellCheck={false} data-editing
           style={{ ...common, background: 'transparent', border: '2px dashed var(--accent)', resize: 'none', outline: 'none', zIndex: 1 }}
-          onChange={e => setText(e.target.value)} onBlur={() => { if (!menu) { onCommit(text); onDone?.() } }} onContextMenu={onContext}
+          onChange={e => setText(e.target.value)} onBlur={e => { if (menuRef.current?.contains(e.relatedTarget as Node | null)) return; commit(text); onDone?.() }}
+          onKeyDown={e => { if (e.key === 'Escape') setMenu(null) }} onContextMenu={onContext}
           onPointerDown={e => e.stopPropagation()} />
       </div>
       {menu && (
-        <div className="menu spell-menu" role="menu" onPointerDown={e => e.stopPropagation()} style={{ position: 'fixed', left: menu.x, top: menu.y }}>
+        <div ref={menuRef} className="menu spell-menu" role="menu" onPointerDown={e => e.stopPropagation()} style={{ position: 'fixed', left: menu.x, top: menu.y }}>
           {menu.suggestions.length === 0 && <span style={{ padding: '10px 16px', color: 'var(--ink-soft)' }}>Aucune suggestion</span>}
           {menu.suggestions.map(s => <button key={s} role="menuitem" onClick={() => replace(menu.err, s)}>{s}</button>)}
-          <button role="menuitem" onClick={() => { onAddWord(menu.err.word); setMenu(null) }}>Ajouter au dictionnaire</button>
-          <button role="menuitem" onClick={() => { setIgnored(i => [...i, menu.err.word]); setMenu(null) }}>Ignorer</button>
+          <button role="menuitem" onClick={() => { onAddWord(menu.err.word); setMenu(null); ref.current?.focus() }}>Ajouter au dictionnaire</button>
+          <button role="menuitem" onClick={() => { setIgnored(i => [...i, menu.err.word]); setMenu(null); ref.current?.focus() }}>Ignorer</button>
         </div>
       )}
     </div>

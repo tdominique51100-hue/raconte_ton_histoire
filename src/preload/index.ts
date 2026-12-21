@@ -7,6 +7,7 @@ const api: Api = {
   saveBook: book => ipcRenderer.invoke('books:save', book),
   deleteBook: id => ipcRenderer.invoke('books:delete', id),
   pickImages: bookId => ipcRenderer.invoke('images:pick', bookId),
+  openTutorial: () => ipcRenderer.invoke('help:tutorial'),
   exportPdf: id => ipcRenderer.invoke('export:pdf', id),
   exportPng: id => ipcRenderer.invoke('export:png', id),
   spellCheck: (text, words) => ipcRenderer.invoke('spell:check', text, words),

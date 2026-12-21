@@ -13,6 +13,7 @@ export interface Api {
   saveBook(book: Book): Promise<void>
   deleteBook(id: string): Promise<void>
   pickImages(bookId: string): Promise<string[]>
+  openTutorial(): Promise<void>
   exportPdf(bookId: string): Promise<ExportOutcome>
   exportPng(bookId: string): Promise<ExportOutcome>
   spellCheck(text: string, userWords: string[]): Promise<SpellError[]>
