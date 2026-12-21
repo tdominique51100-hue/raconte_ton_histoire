@@ -5,6 +5,7 @@ import { useUi } from '../store/useUi'
 import { Canvas } from '../editor/Canvas'
 import { Thumbnails } from '../editor/Thumbnails'
 import { Toolbar } from '../editor/Toolbar'
+import { Inspector } from '../editor/Inspector'
 
 export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCover: () => void; onExport: () => void }) {
   const book = useBook(s => s.book)
@@ -38,7 +39,7 @@ export function Editor({ onBack, onCover, onExport }: { onBack: () => void; onCo
       <div className="editor-body">
         <Thumbnails />
         <Canvas />
-        <aside className="inspector" aria-label="Réglages" />
+        <aside className="inspector" aria-label="Réglages"><Inspector /></aside>
       </div>
       <footer className="status">{saving ? 'Enregistrement…' : '✓ Tout est enregistré'}</footer>
     </div>

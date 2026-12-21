@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './fonts.css'
 import './theme.css'
 import { Library } from './screens/Library'
 import { Editor } from './screens/Editor'
