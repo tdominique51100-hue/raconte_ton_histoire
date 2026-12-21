@@ -11,7 +11,7 @@
     "build": "electron-vite build",
     "test": "vitest run",
     "test:smoke": "playwright test",
-    "dist": "electron-vite build && electron-builder --win --x64",
+    "dist": "electron-vite build && electron-builder --win --x64 --publish never",
     "tutorial": "tsx scripts/build-tutorial.ts"
   },
   "devDependencies": {
